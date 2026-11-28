@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8"><title>Email Forwarder</title>
+<style>body{font:16px system-ui;max-width:480px;margin:40px auto;padding:0 16px}input,button{display:block;width:100%;padding:10px;margin:8px 0;box-sizing:border-box}</style>
+<h2>Email Forwarder</h2>
+<p id="status"></p>
+<button id="connect">1. Connect Gmail</button>
+<input id="sender" value="@(.*\.)?(claude\.ai|anthropic\.com)>?$" placeholder="Sender regex (e.g. ho3einmolavi00@gmail\\.com or @bank\\.com$)">
+<input id="destination" placeholder="Destination email">
+<button id="save">2. Save settings</button>
+<button id="check">3. Check &amp; forward now</button>
+<pre id="out"></pre>
+<script>
+const $ = (id) => document.getElementById(id);
+const post = (url, body) => fetch(url, {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body||{})}).then(r=>r.json());
+async function refresh(){const s=await (await fetch("/api/state")).json();
+  $("status").textContent = s.connected ? "Gmail: connected" : "Gmail: not connected";
+  $("sender").value=s.sender||String.raw`@(.*\.)?(claude\.ai|anthropic\.com)>?$`;$("destination").value=s.destination||"";}
+$("connect").onclick=async()=>{const r=await post("/api/connect");r.url?window.open(r.url):$("out").textContent=r.error;setTimeout(refresh,15000)};
+$("save").onclick=async()=>{$("out").textContent=JSON.stringify(await post("/api/settings",{sender:$("sender").value,destination:$("destination").value}))};
+$("check").onclick=async()=>{$("out").textContent="Checking...";$("out").textContent=JSON.stringify(await post("/api/check"),null,2)};
+refresh();
+</script>

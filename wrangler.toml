@@ -1,0 +1,18 @@
+name = "email-forwarder"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "a595b7c406bb4800af242eabc620eac3"   # from: npx wrangler kv namespace create STATE
+
+[triggers]
+crons = ["*/2 * * * *"]   # check every 2 minutes
+
+# Secrets (set with `npx wrangler secret put NAME`):
+# COMPOSIO_API_KEY, GMAIL_AUTH_CONFIG_ID, APP_PASSWORD
